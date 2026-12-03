@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b35"><title>My Daily Tracker</title>
+<style>
+:root{--g:#123b35;--bg:#f4f7f5;--ink:#17231f;--muted:#68766f;--line:#e2e9e5;--red:#b93838}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--g);color:white;padding:22px 18px 25px;border-radius:0 0 24px 24px}.wrap{max-width:780px;margin:auto;padding:0 15px}
+header h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:#d4e5dd;font-size:13px}
+main{padding:16px 0 36px}.datebar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px;gap:10px}
+input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink)}
+.datebar input{width:auto;padding:8px}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:13px}.card small{color:var(--muted);display:block}.amount{font-size:21px;font-weight:750;margin-top:5px}.pos{color:#16734d}.neg{color:var(--red)}
+.tabs{display:flex;gap:7px;overflow:auto;margin:16px 0 12px}.tab{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:20px;padding:9px 12px;color:var(--ink)}.tab.active{background:var(--g);color:white;border-color:var(--g)}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px}.panel h2{font-size:17px;margin:0 0 12px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}.full{grid-column:1/-1}
+button.primary{border:0;background:var(--g);color:white;padding:12px 15px;border-radius:11px;font-weight:650}button.secondary,.filelabel{border:1px solid var(--line);background:white;padding:9px 12px;border-radius:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.note{font-size:12px;color:var(--muted);line-height:1.5}.list{display:grid;gap:8px}.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item small{display:block;color:var(--muted)}.empty{color:var(--muted);text-align:center;padding:18px}
+@media(min-width:600px){.cards{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>🚕 My Daily Tracker</h1><p>Auto income, cash, UPI, petrol & business reports</p></div></header>
+<main class="wrap">
+<div class="datebar"><strong>Daily overview</strong><input id="day" type="date"></div>
+<div class="cards">
+<div class="card"><small>Today's income</small><div class="amount pos" id="income">₹0</div></div>
+<div class="card"><small>Today's expenses</small><div class="amount neg" id="expense">₹0</div></div>
+<div class="card"><small>Today's profit</small><div class="amount" id="profit">₹0</div></div>
+<div class="card"><small>Trips today</small><div class="amount" id="trips">0</div></div>
+<div class="card"><small>Cash received</small><div class="amount" id="cash">₹0</div></div>
+<div class="card"><small>UPI received</small><div class="amount" id="upi">₹0</div></div>
+<div class="card"><small>Petrol used</small><div class="amount" id="litres">0 L</div></div>
+<div class="card"><small>Net after expenses</small><div class="amount" id="net">₹0</div></div>
+</div>
+<div class="tabs">
+<button class="tab active" data-tab="incomeForm">Add income</button><button class="tab" data-tab="expenseForm">Add expense</button>
+<button class="tab" data-tab="history">Records</button><button class="tab" data-tab="reports">Monthly report</button>
+<button class="tab" data-tab="excel">Excel report</button><button class="tab" data-tab="gps">GPS & fare</button><button class="tab" data-tab="bookings">Bookings</button><button class="tab" data-tab="backup">Google backup</button>
+</div>
+<section class="panel" id="incomeForm"><h2>Add trip / income</h2><form id="addIncome">
+<div><label>Date</label><input name="date" type="date" required></div><div><label>Amount (₹)</label><input name="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 350" required></div>
+<div><label>Number of trips</label><input name="trips" type="number" min="1" value="1" required></div><div><label>Payment mode</label><select name="mode"><option>Cash</option><option>UPI</option><option>Other</option></select></div>
+<div class="full"><label>Notes (optional)</label><input name="note" placeholder="Route or customer note"></div><button class="primary full">Save income</button></form></section>
+<section class="panel" id="expenseForm" hidden><h2>Add expense / petrol</h2><form id="addExpense">
+<div><label>Date</label><input name="date" type="date" required></div><div><label>Expense category</label><select name="category" id="category"><option>Fuel</option><option>Maintenance</option><option>Food</option><option>Parking</option><option>Permit / fine</option><option>Other</option></select></div>
+<div><label>Amount (₹)</label><input name="amount" id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Expense total" required></div><div><label>Payment mode</label><select name="mode"><option>Cash</option><option>UPI</option><option>Other</option></select></div>
+<div><label>Petrol quantity (litres)</label><input name="litres" id="litresInput" type="number" min="0" step="0.01" placeholder="e.g. 3.5"></div>
+<div><label>Price per litre (₹)</label><input name="pricePerLitre" id="priceInput" type="number" min="0" step="0.01" placeholder="e.g. 102"></div>
+<div class="full"><label>Notes (optional)</label><input name="note" placeholder="Expense details"></div><button class="primary full">Save expense</button></form>
+<p class="note">For petrol, enter litres and price per litre. The total is calculated automatically; you can also edit the amount.</p></section>
+<section class="panel" id="history" hidden><h2>Records for selected date</h2><div class="list" id="records"></div></section>
+<section class="panel" id="reports" hidden><h2>Monthly business report</h2><div style="max-width:240px;margin:10px 0"><label>Select month</label><input type="month" id="month"></div><div class="cards">
+<div class="card"><small>Income</small><div class="amount pos" id="mi">₹0</div></div><div class="card"><small>Expenses</small><div class="amount neg" id="me">₹0</div></div><div class="card"><small>Profit</small><div class="amount" id="mp">₹0</div></div><div class="card"><small>Trips</small><div class="amount" id="mt">0</div></div>
+<div class="card"><small>Cash received</small><div class="amount" id="mc">₹0</div></div><div class="card"><small>UPI received</small><div class="amount" id="mu">₹0</div></div><div class="card"><small>Petrol litres</small><div class="amount" id="ml">0 L</div></div></div></section>
+<section class="panel" id="excel" hidden><h2>Download Excel-compatible report</h2><p class="note">Choose a month and download a CSV file. It opens in Microsoft Excel or Google Sheets and includes income, expenses, payment mode, trips and petrol details.</p><div style="max-width:240px;margin:10px 0"><label>Report month</label><input type="month" id="excelMonth"></div><button class="primary" id="downloadCsv">Download Excel report (.csv)</button></section>
+<section class="panel" id="gps" hidden><h2>GPS trip & KM fare</h2>
+<p class="note">Fare: ₹50 starting fare + ₹18 per chargeable KM; minimum chargeable distance 18 KM. Minimum trip fare: ₹374.</p>
+<div class="cards"><div class="card"><small>Distance</small><div class="amount" id="gpsKm">0.00 KM</div></div><div class="card"><small>Estimated fare</small><div class="amount pos" id="gpsFare">₹374</div></div></div>
+<div style="margin:12px 0"><label>Distance (KM) — GPS or manual correction</label><input id="manualKm" type="number" min="0" step="0.01" value="0"></div>
+<div class="actions"><button class="primary" id="startGps">Start GPS trip</button><button class="secondary" id="stopGps">Stop GPS</button><button class="secondary" id="resetGps">Reset</button></div>
+<p id="gpsStatus" class="note">GPS stopped. Allow location permission when Chrome asks.</p><p id="gpsCoords" class="note">Pickup/drop coordinates will appear here.</p>
+<label>Route note</label><input id="tripNote" placeholder="Pickup and drop details"><button class="primary" id="saveGpsTrip" style="margin-top:12px;width:100%">Save trip income</button>
+<p class="note">GPS tracking works while this page is open and trip is active. Android may pause it when the screen is locked or app is in background. Manual KM is available as backup.</p></section>
+<section class="panel" id="bookings" hidden><h2>Advance & immediate booking</h2><form id="bookingForm">
+<div><label>Customer name</label><input name="customer" required></div><div><label>Mobile number</label><input name="phone" type="tel"></div>
+<div><label>Booking date</label><input name="date" type="date" required></div><div><label>Pickup time</label><input name="time" type="time" required></div>
+<div class="full"><label>Pickup location</label><input name="pickup" required></div><div class="full"><label>Drop location</label><input name="drop" required></div>
+<div><label>Estimated KM</label><input name="km" type="number" min="0" step="0.1" value="18" required></div><div><label>Advance paid (₹)</label><input name="advance" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Booking type</label><select name="bookingType"><option>Advance</option><option>Immediate</option></select></div><div><label>Payment mode</label><select name="mode"><option>Cash</option><option>UPI</option><option>Other</option></select></div>
+<div class="full"><label>Notes</label><input name="note"></div><div class="full card"><small>Estimated fare</small><div class="amount pos" id="bookingFare">₹374</div><small id="bookingBalance">Balance after advance: ₹374</small></div><button class="primary full">Save booking</button></form><h2 style="margin-top:18px">Saved bookings</h2><div class="list" id="bookingList"></div></section>
+<section class="panel" id="backup" hidden><h2>Google Drive cloud backup</h2><p class="note">Connect a Google Apps Script web app once. After setup, tap “Back up to Google Drive” to save your records in your own Google Drive. Your existing records remain on this phone too.</p>
+<div><label>Google Apps Script web app URL</label><input id="scriptUrl" placeholder="Paste your deployed /exec URL"></div><div class="actions" style="margin-top:10px"><button class="primary" id="cloudBackup">Back up to Google Drive</button><button class="secondary" id="saveUrl">Save URL</button></div>
+<p id="cloudStatus" class="note">Cloud backup is not connected yet.</p>
+<div class="note"><b>Setup:</b> Open the companion file “Google_Drive_Backup_Setup.txt” and follow its steps to create your private backup endpoint. Keep the URL private.</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:15px 0">
+<h2>Phone backup / restore</h2><div class="actions"><button class="secondary" id="exportJson">Download phone backup</button><label class="filelabel">Restore backup<input id="importJson" type="file" accept="application/json" hidden></label></div>
+</section>
+<p class="note">Records are saved in this browser on this device. Export a backup regularly. Cloud backup requires the one-time Google setup above.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),today=()=>new Date().toLocaleDateString('en-CA');
+let data=[];try{data=JSON.parse(localStorage.getItem('mdt_records')||'[]')}catch(e){data=[]}
+const save=()=>localStorage.setItem('mdt_records',JSON.stringify(data));
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const sum=(a,t)=>a.filter(x=>x.type===t).reduce((n,x)=>n+Number(x.amount||0),0);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setDates(){let d=today();$('#day').value=d;document.querySelectorAll('input[name=date]').forEach(x=>x.value=d);$('#month').value=d.slice(0,7);$('#excelMonth').value=d.slice(0,7)}
+function selected(){return data.filter(x=>x.date===$('#day').value)}
+const BASE_FARE=50,RATE_PER_KM=18,MIN_KM=18;
+const calcFare=km=>BASE_FARE+Math.max(Number(km)||0,MIN_KM)*RATE_PER_KM;
+const fmtKm=n=>Number(n||0).toFixed(2)+' KM';
+function updateFare(){let km=Number($('#manualKm').value||0);$('#gpsKm').textContent=fmtKm(km);$('#gpsFare').textContent=money(calcFare(km))}
+function updateBookingFare(){let f=$('#bookingForm'),fare=calcFare(f.elements.km.value),adv=Number(f.elements.advance.value||0);$('#bookingFare').textContent=money(fare);$('#bookingBalance').textContent='Balance after advance: '+money(Math.max(0,fare-adv))}
+function renderBookings(){let b=data.filter(x=>x.type==='booking').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('#bookingList').innerHTML=b.length?b.map(x=>`<div class="item"><div><strong>${esc(x.customer)} · ${esc(x.bookingType)}</strong><small>${esc(x.date)} ${esc(x.time)} · ${esc(x.pickup)} → ${esc(x.drop)}</small><small>${fmtKm(x.km)} · Fare ${money(x.fare)} · Advance ${money(x.advance)} · Balance ${money(Math.max(0,x.fare-x.advance))}</small><small>${esc(x.phone||'')}${x.note?' · '+esc(x.note):''}</small></div><button class="secondary" data-booking-del="${esc(x.id)}">Delete</button></div>`).join(''):'<div class="empty">No bookings saved yet.</div>'}
+
+function render(){
+let a=selected(),inc=sum(a,'income'),exp=sum(a,'expense'),cash=sum(a.filter(x=>x.mode==='Cash'),'income'),upi=sum(a.filter(x=>x.mode==='UPI'),'income'),lit=a.reduce((n,x)=>n+Number(x.litres||0),0);
+$('#income').textContent=money(inc);$('#expense').textContent=money(exp);$('#profit').textContent=money(inc-exp);$('#profit').className='amount '+(inc-exp<0?'neg':'pos');$('#trips').textContent=a.filter(x=>x.type==='income').reduce((n,x)=>n+Number(x.trips||1),0);$('#cash').textContent=money(cash);$('#upi').textContent=money(upi);$('#litres').textContent=lit.toFixed(2)+' L';$('#net').textContent=money(inc-exp);
+$('#records').innerHTML=a.filter(x=>x.type!=='booking').length?a.filter(x=>x.type!=='booking').slice().reverse().map(x=>`<div class="item"><div><strong>${x.type==='income'?'Income':'Expense'} · ${esc(x.category||'Trip')}</strong><small>${esc(x.mode||'')}${x.note?' · '+esc(x.note):''}${x.litres?` · ${x.litres} L petrol`:''}</small></div><strong class="${x.type==='income'?'pos':'neg'}">${x.type==='income'?'+':'−'}${money(x.amount)}<br><button class="secondary" data-del="${esc(x.id)}" style="font-size:11px;padding:4px 8px;margin-top:5px">Delete</button></strong></div>`).join(''):'<div class="empty">No records for this date yet.</div>';
+let m=$('#month').value||today().slice(0,7),b=data.filter(x=>(x.date||'').startsWith(m)),mi=sum(b,'income'),me=sum(b,'expense');
+$('#mi').textContent=money(mi);$('#me').textContent=money(me);$('#mp').textContent=money(mi-me);$('#mp').className='amount '+(mi-me<0?'neg':'pos');$('#mt').textContent=b.filter(x=>x.type==='income').reduce((n,x)=>n+Number(x.trips||1),0);$('#mc').textContent=money(sum(b.filter(x=>x.mode==='Cash'),'income'));$('#mu').textContent=money(sum(b.filter(x=>x.mode==='UPI'),'income'));$('#ml').textContent=b.reduce((n,x)=>n+Number(x.litres||0),0).toFixed(2)+' L';
+}
+function add(form,type){let f=new FormData(form),x=Object.fromEntries(f);x.id=Date.now()+Math.random();x.type=type;x.amount=Number(x.amount);if(type==='income'){x.category='Trip';x.trips=Number(x.trips||1)}else{x.litres=Number(x.litres||0);x.pricePerLitre=Number(x.pricePerLitre||0)}data.push(x);save();form.reset();let gpsWatch=null,gpsPoints=[],gpsKmTotal=0,gpsPickup=null,gpsDrop=null;
+function distanceKm(a,b){const rad=v=>v*Math.PI/180,R=6371,dLat=rad(b.lat-a.lat),dLon=rad(b.lng-a.lng),q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+function stopGps(){if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}$('#gpsStatus').textContent='GPS stopped. Distance: '+fmtKm(gpsKmTotal)}
+$('#startGps').onclick=()=>{if(!navigator.geolocation){$('#gpsStatus').textContent='GPS not supported. Enter KM manually.';return}if(gpsWatch!==null)return;$('#gpsStatus').textContent='Waiting for location permission…';gpsWatch=navigator.geolocation.watchPosition(pos=>{let pt={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy};if(pt.accuracy>60){$('#gpsStatus').textContent='GPS accuracy low ('+Math.round(pt.accuracy)+' m).';return}if(!gpsPickup)gpsPickup=pt;if(gpsPoints.length){let d=distanceKm(gpsPoints[gpsPoints.length-1],pt);if(d>0.005&&d<1)gpsKmTotal+=d}gpsPoints.push(pt);gpsDrop=pt;$('#manualKm').value=gpsKmTotal.toFixed(2);updateFare();$('#gpsStatus').textContent='GPS active · accuracy '+Math.round(pt.accuracy)+' m';$('#gpsCoords').textContent='Pickup: '+gpsPickup.lat.toFixed(5)+', '+gpsPickup.lng.toFixed(5)+' · Current/drop: '+pt.lat.toFixed(5)+', '+pt.lng.toFixed(5)},err=>{$('#gpsStatus').textContent='GPS error: '+err.message+' Use manual KM.'},{enableHighAccuracy:true,maximumAge:1000,timeout:15000})};
+$('#stopGps').onclick=stopGps;$('#resetGps').onclick=()=>{stopGps();gpsPoints=[];gpsKmTotal=0;gpsPickup=null;gpsDrop=null;$('#manualKm').value='0';$('#gpsCoords').textContent='Pickup/drop coordinates will appear here.';updateFare()};
+$('#manualKm').addEventListener('input',updateFare);
+$('#saveGpsTrip').onclick=()=>{let km=Number($('#manualKm').value||0);if(km<=0){alert('Enter or record distance first.');return}let fare=calcFare(km);data.push({id:Date.now()+Math.random(),type:'income',category:'GPS trip',date:today(),amount:fare,trips:1,mode:'Cash',km,fare,pickupCoords:gpsPickup,dropCoords:gpsDrop,note:$('#tripNote').value.trim()});save();render();alert('Trip saved. Fare: '+money(fare));$('#tripNote').value='';$('#resetGps').click()};
+$('#bookingForm').addEventListener('input',updateBookingFare);$('#bookingForm').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target)),fare=calcFare(x.km),advance=Number(x.advance||0);if(advance>fare){alert('Advance cannot exceed estimated fare.');return}data.push({id:Date.now()+Math.random(),type:'booking',...x,km:Number(x.km),advance,fare,amount:0});save();e.target.reset();e.target.elements.date.value=today();e.target.elements.km.value=18;e.target.elements.advance.value=0;updateBookingFare();render();alert('Booking saved successfully.')});
+$('#bookingForm').elements.date.value=today();updateBookingFare();updateFare();
+
+setDates();render();alert(type==='income'?'Income saved':'Expense saved')}
+$('#addIncome').addEventListener('submit',e=>{e.preventDefault();add(e.target,'income')});
+$('#addExpense').addEventListener('submit',e=>{e.preventDefault();add(e.target,'expense')});
+$('#priceInput').addEventListener('input',()=>{let l=Number($('#litresInput').value),p=Number($('#priceInput').value);if(l&&p)$('#expenseAmount').value=(l*p).toFixed(2)});
+$('#litresInput').addEventListener('input',()=>{let l=Number($('#litresInput').value),p=Number($('#priceInput').value);if(l&&p)$('#expenseAmount').value=(l*p).toFixed(2)});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));['incomeForm','expenseForm','history','reports','excel','gps','bookings','backup'].forEach(id=>$('#'+id).hidden=id!==b.dataset.tab);render()}));
+$('#day').addEventListener('change',render);$('#month').addEventListener('change',render);
+$('#records').addEventListener('click',e=>{let id=e.target.dataset.del;if(id&&confirm('Delete this record?')){data=data.filter(x=>String(x.id)!==id);save();render()}});
+$('#bookingList').addEventListener('click',e=>{let id=e.target.dataset.bookingDel;if(id&&confirm('Delete this booking?')){data=data.filter(x=>String(x.id)!==id);save();render()}});
+function csvCell(v){let s=String(v??'');return '"'+s.replace(/"/g,'""')+'"'}
+$('#downloadCsv').onclick=()=>{let m=$('#excelMonth').value,rows=data.filter(x=>(x.date||'').startsWith(m)),head=['Date','Type','Category','Amount INR','Payment mode','Trips','Petrol litres','Price per litre INR','Notes'];let lines=[head,...rows.map(x=>[x.date,x.type,x.category||'',x.amount,x.mode||'',x.trips||'',x.litres||'',x.pricePerLitre||'',x.note||''])].map(r=>r.map(csvCell).join(',')).join('\r\n');let blob=new Blob(['\ufeff'+lines],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='My_Daily_Tracker_'+m+'.csv';a.click();URL.revokeObjectURL(a.href)};
+function downloadJson(){let blob=new Blob([JSON.stringify({app:'My Daily Tracker',version:2,records:data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-daily-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)}
+$('#exportJson').onclick=downloadJson;
+$('#importJson').onchange=async e=>{try{let o=JSON.parse(await e.target.files[0].text()),r=Array.isArray(o)?o:o.records;if(!Array.isArray(r))throw Error();if(confirm('Restore and add these records?')){data=data.concat(r);save();render();alert('Backup restored')}}catch(_){alert('Could not read this backup file')}e.target.value=''};
+$('#scriptUrl').value=localStorage.getItem('mdt_script_url')||'';
+$('#saveUrl').onclick=()=>{localStorage.setItem('mdt_script_url',$('#scriptUrl').value.trim());$('#cloudStatus').textContent='Backup URL saved on this device.'};
+$('#cloudBackup').onclick=async()=>{let url=$('#scriptUrl').value.trim();if(!url){alert('Paste your Google Apps Script /exec URL first.');return}if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)){alert('Please use the deployed Google Apps Script URL ending in /exec.');return}$('#cloudStatus').textContent='Sending backup…';try{let r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'My Daily Tracker',backupTime:new Date().toISOString(),records:data})});let t=await r.text();if(!r.ok)throw Error('HTTP '+r.status);$('#cloudStatus').textContent='Google Drive replied: '+t.slice(0,250)}catch(err){$('#cloudStatus').textContent='Could not confirm backup. Check the URL, deployment access and internet connection. '+err.message}};
+let gpsWatch=null,gpsPoints=[],gpsKmTotal=0,gpsPickup=null,gpsDrop=null;
+function distanceKm(a,b){const rad=v=>v*Math.PI/180,R=6371,dLat=rad(b.lat-a.lat),dLon=rad(b.lng-a.lng),q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+function stopGps(){if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}$('#gpsStatus').textContent='GPS stopped. Distance: '+fmtKm(gpsKmTotal)}
+$('#startGps').onclick=()=>{if(!navigator.geolocation){$('#gpsStatus').textContent='GPS not supported. Enter KM manually.';return}if(gpsWatch!==null)return;$('#gpsStatus').textContent='Waiting for location permission…';gpsWatch=navigator.geolocation.watchPosition(pos=>{let pt={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy};if(pt.accuracy>60){$('#gpsStatus').textContent='GPS accuracy low ('+Math.round(pt.accuracy)+' m).';return}if(!gpsPickup)gpsPickup=pt;if(gpsPoints.length){let d=distanceKm(gpsPoints[gpsPoints.length-1],pt);if(d>0.005&&d<1)gpsKmTotal+=d}gpsPoints.push(pt);gpsDrop=pt;$('#manualKm').value=gpsKmTotal.toFixed(2);updateFare();$('#gpsStatus').textContent='GPS active · accuracy '+Math.round(pt.accuracy)+' m';$('#gpsCoords').textContent='Pickup: '+gpsPickup.lat.toFixed(5)+', '+gpsPickup.lng.toFixed(5)+' · Current/drop: '+pt.lat.toFixed(5)+', '+pt.lng.toFixed(5)},err=>{$('#gpsStatus').textContent='GPS error: '+err.message+' Use manual KM.'},{enableHighAccuracy:true,maximumAge:1000,timeout:15000})};
+$('#stopGps').onclick=stopGps;$('#resetGps').onclick=()=>{stopGps();gpsPoints=[];gpsKmTotal=0;gpsPickup=null;gpsDrop=null;$('#manualKm').value='0';$('#gpsCoords').textContent='Pickup/drop coordinates will appear here.';updateFare()};
+$('#manualKm').addEventListener('input',updateFare);
+$('#saveGpsTrip').onclick=()=>{let km=Number($('#manualKm').value||0);if(km<=0){alert('Enter or record distance first.');return}let fare=calcFare(km);data.push({id:Date.now()+Math.random(),type:'income',category:'GPS trip',date:today(),amount:fare,trips:1,mode:'Cash',km,fare,pickupCoords:gpsPickup,dropCoords:gpsDrop,note:$('#tripNote').value.trim()});save();render();alert('Trip saved. Fare: '+money(fare));$('#tripNote').value='';$('#resetGps').click()};
+$('#bookingForm').addEventListener('input',updateBookingFare);$('#bookingForm').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target)),fare=calcFare(x.km),advance=Number(x.advance||0);if(advance>fare){alert('Advance cannot exceed estimated fare.');return}data.push({id:Date.now()+Math.random(),type:'booking',...x,km:Number(x.km),advance,fare,amount:0});save();e.target.reset();e.target.elements.date.value=today();e.target.elements.km.value=18;e.target.elements.advance.value=0;updateBookingFare();render();alert('Booking saved successfully.')});
+$('#bookingForm').elements.date.value=today();updateBookingFare();updateFare();
+
+setDates();render();
+</script></body></html>
